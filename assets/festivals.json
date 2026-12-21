@@ -1,0 +1,165 @@
+{
+ "_note": "Navratri, Diwali and Holi dates move every year: check them. Dates are inclusive, local time.",
+ "festivals": [
+  {
+   "id": "navratri",
+   "name": "Navratri",
+   "start": "2026-10-11",
+   "end": "2026-10-19",
+   "banner": "Happy Navratri - your garba mix is ready",
+   "keywords": [
+    "garba",
+    "dandiya",
+    "raas",
+    "gujarati",
+    "navratri"
+   ]
+  },
+  {
+   "id": "diwali",
+   "name": "Diwali",
+   "start": "2026-11-06",
+   "end": "2026-11-10",
+   "banner": "Happy Diwali - may your days be bright"
+  },
+  {
+   "id": "uttarayan",
+   "name": "Uttarayan",
+   "start": "2026-01-14",
+   "end": "2026-01-15",
+   "banner": "Happy Uttarayan - kai po che!"
+  },
+  {
+   "id": "holi",
+   "name": "Holi",
+   "start": "2026-03-03",
+   "end": "2026-03-04",
+   "banner": "Happy Holi - play your favourites loud"
+  },
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "start": "2026-12-20",
+   "end": "2026-12-26",
+   "banner": "Merry Christmas - your year in music is ready",
+   "wrapped": true
+  },
+  {
+   "id": "newyear",
+   "name": "New Year",
+   "start": "2026-12-31",
+   "end": "2027-01-01",
+   "banner": "Happy New Year - look back at your year in music",
+   "wrapped": true
+  },
+  {
+   "id": "navratri",
+   "name": "Navratri",
+   "start": "2027-10-01",
+   "end": "2027-10-09",
+   "banner": "Happy Navratri - your garba mix is ready",
+   "keywords": [
+    "garba",
+    "dandiya",
+    "raas",
+    "gujarati",
+    "navratri"
+   ]
+  },
+  {
+   "id": "diwali",
+   "name": "Diwali",
+   "start": "2027-10-27",
+   "end": "2027-10-31",
+   "banner": "Happy Diwali - may your days be bright"
+  },
+  {
+   "id": "uttarayan",
+   "name": "Uttarayan",
+   "start": "2027-01-14",
+   "end": "2027-01-15",
+   "banner": "Happy Uttarayan - kai po che!"
+  },
+  {
+   "id": "holi",
+   "name": "Holi",
+   "start": "2027-03-21",
+   "end": "2027-03-22",
+   "banner": "Happy Holi - play your favourites loud"
+  },
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "start": "2027-12-20",
+   "end": "2027-12-26",
+   "banner": "Merry Christmas - your year in music is ready",
+   "wrapped": true
+  },
+  {
+   "id": "newyear",
+   "name": "New Year",
+   "start": "2027-12-31",
+   "end": "2028-01-01",
+   "banner": "Happy New Year - look back at your year in music",
+   "wrapped": true
+  },
+  {
+   "id": "navratri",
+   "name": "Navratri",
+   "start": "2028-09-20",
+   "end": "2028-09-28",
+   "banner": "Happy Navratri - your garba mix is ready",
+   "keywords": [
+    "garba",
+    "dandiya",
+    "raas",
+    "gujarati",
+    "navratri"
+   ]
+  },
+  {
+   "id": "diwali",
+   "name": "Diwali",
+   "start": "2028-10-15",
+   "end": "2028-10-19",
+   "banner": "Happy Diwali - may your days be bright"
+  },
+  {
+   "id": "uttarayan",
+   "name": "Uttarayan",
+   "start": "2028-01-14",
+   "end": "2028-01-15",
+   "banner": "Happy Uttarayan - kai po che!"
+  },
+  {
+   "id": "holi",
+   "name": "Holi",
+   "start": "2028-03-10",
+   "end": "2028-03-11",
+   "banner": "Happy Holi - play your favourites loud"
+  },
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "start": "2028-12-20",
+   "end": "2028-12-26",
+   "banner": "Merry Christmas - your year in music is ready",
+   "wrapped": true
+  },
+  {
+   "id": "newyear",
+   "name": "New Year",
+   "start": "2028-12-31",
+   "end": "2029-01-01",
+   "banner": "Happy New Year - look back at your year in music",
+   "wrapped": true
+  },
+  {
+   "id": "uttarayan",
+   "name": "Uttarayan",
+   "start": "2029-01-14",
+   "end": "2029-01-15",
+   "banner": "Happy Uttarayan - kai po che!"
+  }
+ ]
+}

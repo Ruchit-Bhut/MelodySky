@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#F7F5F0</color>
+    <color name="widget_text">#1B1D22</color>
+    <color name="widget_text_secondary">#5F6470</color>
+    <!-- The play button: charcoal on light, cream on dark, as in the app. -->
+    <color name="widget_button">#1B1D22</color>
+    <color name="widget_on_button">#F7F5F0</color>
+</resources>

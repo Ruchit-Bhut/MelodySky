@@ -1,0 +1,51 @@
+import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'nav_state.dart';
+
+class NavCubit extends Cubit<NavState> {
+  NavCubit() : super(const NavState());
+
+  static const foldersTab = 1;
+  static const settingsTab = 4;
+
+  void openFolder(String folder) => emit(
+    state.copyWith(
+      currentIndex: foldersTab,
+      isBarVisible: true,
+      openFolder: () => folder,
+    ),
+  );
+
+  void closeFolder() => emit(state.copyWith(openFolder: () => null));
+
+  /// One tab to the right (1) or left (-1); the ends stay put.
+  void step(int by) {
+    final next = state.currentIndex + by;
+    if (next >= 0 && next <= settingsTab) selectTab(next);
+  }
+
+  void selectTab(int index) {
+    emit(
+      state.copyWith(
+        currentIndex: index,
+        isBarVisible: true,
+        // Tapping Folders again goes back to the folder list.
+        openFolder: index == foldersTab && state.currentIndex == foldersTab
+            ? () => null
+            : null,
+        scrollToTopTick: index == state.currentIndex
+            ? state.scrollToTopTick + 1
+            : null,
+      ),
+    );
+  }
+
+  void onScrollDirection(ScrollDirection direction) {
+    if (direction == ScrollDirection.idle) return;
+    // Cubit already skips a state equal to the current one.
+    emit(state.copyWith(isBarVisible: direction == ScrollDirection.forward));
+  }
+
+  void showBar() => emit(state.copyWith(isBarVisible: true));
+}
