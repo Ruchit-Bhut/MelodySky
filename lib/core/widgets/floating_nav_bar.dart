@@ -18,6 +18,7 @@ class FloatingNavBar extends StatelessWidget {
     required this.nowPlaying,
     this.blur = false,
     this.amoled = false,
+    this.dress,
   });
 
   final int currentIndex;
@@ -29,6 +30,9 @@ class FloatingNavBar extends StatelessWidget {
 
   /// Pure black behind it, where light looks stronger.
   final bool amoled;
+
+  /// Lets a season trim the pill, such as snow on top of it.
+  final Widget Function(Widget pill)? dress;
 
   static const _tabs = [
     (
@@ -92,111 +96,115 @@ class FloatingNavBar extends StatelessWidget {
           child: Row(
             mainAxisSize: .min,
             children: [
-              _Frosted(
-                enabled: blur,
-                child: Material(
-                  color: pill.withValues(alpha: blur ? 0.85 : 1),
-                  shape: StadiumBorder(
-                    side: isDark
-                        ? const BorderSide(
-                            color: AppColors.darkOutline,
-                            width: 0.5,
-                          )
-                        : BorderSide.none,
-                  ),
-                  // The light goes first, so it sits behind the circle and the
-                  // icons, and is cut to the pill.
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(100),
+              (dress ?? (pill) => pill)(
+                _Frosted(
+                  enabled: blur,
+                  child: Material(
+                    color: pill.withValues(alpha: blur ? 0.85 : 1),
+                    shape: StadiumBorder(
+                      side: isDark
+                          ? const BorderSide(
+                              color: AppColors.darkOutline,
+                              width: 0.5,
+                            )
+                          : BorderSide.none,
+                    ),
+                    // The light goes first, so it sits behind the circle and the
+                    // icons, and is cut to the pill.
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(100),
+                            child: Stack(
+                              children: [
+                                // Centred on the active tab, 96 across.
+                                AnimatedPositioned(
+                                  duration: Motion.of(context).normal,
+                                  curve: Motion.emphasizedCurve,
+                                  left: 5 + currentIndex * 50.0 + 25 - 48,
+                                  top: 29 - 48,
+                                  width: 96,
+                                  height: 96,
+                                  child: _tint(
+                                    context,
+                                    _halos[currentIndex],
+                                    (color) => DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: RadialGradient(
+                                          colors: [
+                                            color.withValues(
+                                              alpha: haloStrength,
+                                            ),
+                                            color.withValues(alpha: 0),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(5),
                           child: Stack(
+                            // The ring is a pixel outside the circle.
+                            clipBehavior: Clip.none,
                             children: [
-                              // Centred on the active tab, 96 across.
+                              // One circle that slides to the chosen tab. Each
+                              // tab is 48 wide with 1 on either side.
                               AnimatedPositioned(
                                 duration: Motion.of(context).normal,
                                 curve: Motion.emphasizedCurve,
-                                left: 5 + currentIndex * 50.0 + 25 - 48,
-                                top: 29 - 48,
-                                width: 96,
-                                height: 96,
+                                left: currentIndex * 50.0 + 1,
+                                top: 0,
+                                width: 48,
+                                height: 48,
                                 child: _tint(
                                   context,
                                   _halos[currentIndex],
                                   (color) => DecoratedBox(
                                     decoration: BoxDecoration(
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          color.withValues(alpha: haloStrength),
-                                          color.withValues(alpha: 0),
-                                        ],
-                                      ),
+                                      shape: BoxShape.circle,
+                                      color: isDark
+                                          ? AppColors.darkTextPrimary
+                                          : AppColors.lightNavActive,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: color.withValues(
+                                            alpha: ringStrength,
+                                          ),
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
                               ),
+                              Row(
+                                mainAxisSize: .min,
+                                children: [
+                                  for (final (index, tab) in _tabs.indexed)
+                                    _NavTab(
+                                      label: tab.label,
+                                      icon: tab.icon,
+                                      active: tab.active,
+                                      selected: index == currentIndex,
+                                      isDark: isDark,
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        onTap(index);
+                                      },
+                                    ),
+                                ],
+                              ),
                             ],
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Stack(
-                          // The ring is a pixel outside the circle.
-                          clipBehavior: Clip.none,
-                          children: [
-                            // One circle that slides to the chosen tab. Each
-                            // tab is 48 wide with 1 on either side.
-                            AnimatedPositioned(
-                              duration: Motion.of(context).normal,
-                              curve: Motion.emphasizedCurve,
-                              left: currentIndex * 50.0 + 1,
-                              top: 0,
-                              width: 48,
-                              height: 48,
-                              child: _tint(
-                                context,
-                                _halos[currentIndex],
-                                (color) => DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: isDark
-                                        ? AppColors.darkTextPrimary
-                                        : AppColors.lightNavActive,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: color.withValues(
-                                          alpha: ringStrength,
-                                        ),
-                                        spreadRadius: 1,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Row(
-                              mainAxisSize: .min,
-                              children: [
-                                for (final (index, tab) in _tabs.indexed)
-                                  _NavTab(
-                                    label: tab.label,
-                                    icon: tab.icon,
-                                    active: tab.active,
-                                    selected: index == currentIndex,
-                                    isDark: isDark,
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      onTap(index);
-                                    },
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

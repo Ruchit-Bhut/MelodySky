@@ -156,6 +156,23 @@ abstract final class AppGradients {
           glow.b,
         );
 
+  /// Christmas: red from the left, green from the right. Nothing is added when
+  /// the glow is off.
+  static Glow christmas(Glow glow) => glow.a.color.a == 0
+      ? glow
+      : Glow(
+          GlowLayer(
+            Color.lerp(glow.a.color, const Color(0xFFC0392B), 0.55)!,
+            glow.a.alignment,
+            glow.a.radius,
+          ),
+          GlowLayer(
+            Color.lerp(glow.b.color, const Color(0xFF1F7A4D), 0.55)!,
+            glow.b.alignment,
+            glow.b.radius,
+          ),
+        );
+
   /// A search bar or chip standing on the light.
   static Color glassFill(Brightness brightness) => brightness == Brightness.dark
       ? const Color(0x14FFFFFF)

@@ -8,6 +8,7 @@ import UIKit
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private let network = NWPathMonitor()
   private let shakes = ShakeStream()
+  private let liveActivity = LiveActivityBridge()
 
   override func application(
     _ application: UIApplication,
@@ -27,6 +28,10 @@ import UIKit
       name: "melodysky/library",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     ).setMethodCallHandler(handleLibraryCall)
+    FlutterMethodChannel(
+      name: "melodysky/live",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    ).setMethodCallHandler(liveActivity.handle)
   }
 
   private func handleLibraryCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

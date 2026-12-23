@@ -69,17 +69,10 @@ class FoldersPage extends StatelessWidget {
         final library = context.read<LibraryCubit>();
         if (library.state.status != LibraryStatus.loaded) library.load();
       },
-      child: BlocSelector<NavCubit, NavState, ({String? folder, bool active})>(
-        selector: (state) =>
-            (folder: state.openFolder, active: state.currentIndex == index),
-        builder: (context, open) => PopScope(
-          // Back leaves the folder first, but only while this tab is showing.
-          canPop: open.folder == null || !open.active,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) context.read<NavCubit>().closeFolder();
-          },
-          child: _FolderTransform(folder: open.folder, list: _folderList),
-        ),
+      child: BlocSelector<NavCubit, NavState, String?>(
+        selector: (state) => state.openFolder,
+        builder: (context, folder) =>
+            _FolderTransform(folder: folder, list: _folderList),
       ),
     );
   }

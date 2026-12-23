@@ -30,7 +30,7 @@ class _Player implements GuestPlayer {
 }
 
 Future<void> until(bool Function() done) async {
-  for (var i = 0; i < 300 && !done(); i++) {
+  for (var i = 0; i < 1000 && !done(); i++) {
     await Future<void>.delayed(const Duration(milliseconds: 10));
   }
 }

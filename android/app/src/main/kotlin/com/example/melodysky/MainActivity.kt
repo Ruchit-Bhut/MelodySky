@@ -39,6 +39,8 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Adding it again to the same engine does nothing.
         flutterEngine.plugins.add(SpatialSound())
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "melodysky/live")
+            .setMethodCallHandler(LiveUpdate(applicationContext))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "melodysky/tags")
             .setMethodCallHandler(tags)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "melodysky/shake")
@@ -47,6 +49,12 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestPermission" -> requestAudioPermission(result)
+                    "requestNotifications" ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            request(result, Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            result.success(true)
+                        }
                     "songs" -> inBackground(result) { songs() }
                     // What opened the app: a tap on a widget or on the player's
                     // notification skips the intro.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
@@ -39,6 +40,7 @@ import 'features/festival/cubit/festival_cubit.dart';
 import 'features/cast/cubit/cast_cubit.dart';
 import 'features/cast/data/cast_backend.dart';
 import 'features/cast/data/dlna_backend.dart';
+import 'features/live_activity/data/live_activity_service.dart';
 import 'features/listen_together/cubit/listen_together_cubit.dart';
 import 'features/listen_together/data/guest_session.dart';
 import 'features/memories/cubit/memories_cubit.dart';
@@ -93,9 +95,24 @@ Future<void> main() async {
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.example.melodysky.audio',
       androidNotificationChannelName: 'Music playback',
-      androidNotificationOngoing: true,
+      // Paused, the notification can be swiped away, so it never gets stuck
+      // if Android closes the app.
+      androidNotificationOngoing: false,
     ),
   );
+  final island = LiveActivityService(player)..start();
+  if (Platform.isIOS) {
+    AppLifecycleListener(onResume: island.resume);
+  } else if (Platform.isAndroid) {
+    // Android 13+ shows nothing until notifications are allowed; asked when the
+    // first song plays, then the chip is posted again.
+    unawaited(
+      player.isPlaying
+          .firstWhere((playing) => playing)
+          .then((_) => const DeviceLibrary().requestNotifications())
+          .then((_) => island.resume()),
+    );
+  }
   const device = DeviceLibrary();
   final lyrics = LyricsRepository(
     box: await Hive.openBox<dynamic>('lyrics', path: directory.path),

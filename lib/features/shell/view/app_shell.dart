@@ -16,6 +16,8 @@ import '../../player/bloc/player_bloc.dart';
 import '../../player/bloc/player_state.dart';
 import '../../player/widgets/player_launch.dart';
 import '../../playlists/view/library_page.dart';
+import '../../christmas/widgets/bar_trim.dart';
+import '../../christmas/widgets/snow_fall.dart';
 import '../../festival/cubit/festival_cubit.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../../settings/cubit/settings_state.dart';
@@ -76,6 +78,20 @@ class _ShellView extends StatelessWidget {
   }
 
   Widget _shell(BuildContext context) {
+    // One back handler for all tabs, so a folder and its tab never disagree.
+    return BlocSelector<NavCubit, NavState, bool>(
+      selector: (state) => state.currentIndex == 0 && state.openFolder == null,
+      builder: (context, atRoot) => PopScope(
+        canPop: atRoot,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) context.read<NavCubit>().back();
+        },
+        child: _scaffold(context),
+      ),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     return Scaffold(
       extendBody: true,
       body: Stack(
@@ -116,6 +132,7 @@ class _ShellView extends StatelessWidget {
               ),
             ),
           ),
+          const SnowFall(),
         ],
       ),
       bottomNavigationBar: BlocBuilder<NavCubit, NavState>(
@@ -146,6 +163,7 @@ class _ShellView extends StatelessWidget {
                           onTap: context.read<NavCubit>().selectTab,
                           blur: !settings.$1,
                           amoled: settings.$2,
+                          dress: (pill) => ChristmasTrim(child: pill),
                           nowPlaying: NowPlayingButton(
                             key: nowPlayingKey,
                             onOpen: () => _openPlayer(context),
@@ -190,7 +208,11 @@ class _Backdrop extends StatelessWidget {
       duration: time.crossfade && follow
           ? TimeOfDayCubit.fade
           : const Duration(milliseconds: 400),
-      glow: festival == 'diwali' ? AppGradients.golden(lights) : lights,
+      glow: switch (festival) {
+        'diwali' => AppGradients.golden(lights),
+        'christmas' => AppGradients.christmas(lights),
+        _ => lights,
+      },
     );
   }
 }

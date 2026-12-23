@@ -12,6 +12,10 @@ class DeviceLibrary {
 
   static const channel = MethodChannel('melodysky/library');
 
+  /// Android 13+ shows no notification (so no media controls) until allowed.
+  Future<bool> requestNotifications() async =>
+      await channel.invokeMethod<bool>('requestNotifications') ?? false;
+
   Future<bool> requestPermission() async =>
       await channel.invokeMethod<bool>('requestPermission') ?? false;
 

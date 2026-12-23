@@ -14,10 +14,35 @@ class NavCubit extends Cubit<NavState> {
       currentIndex: foldersTab,
       isBarVisible: true,
       openFolder: () => folder,
+      // Opened from the Folders tab itself: back goes to its list.
+      folderFrom: () => state.currentIndex == foldersTab
+          ? state.folderFrom
+          : state.currentIndex,
     ),
   );
 
-  void closeFolder() => emit(state.copyWith(openFolder: () => null));
+  /// Back from a folder: to the tab it was opened from, else to the list.
+  void closeFolder() => emit(
+    state.copyWith(
+      currentIndex: state.folderFrom,
+      openFolder: () => null,
+      folderFrom: () => null,
+    ),
+  );
+
+  /// The system back button: out of a folder, then to Home, then out of the app.
+  /// False when there is nothing left to go back to.
+  bool back() {
+    if (state.openFolder != null) {
+      closeFolder();
+      return true;
+    }
+    if (state.currentIndex != 0) {
+      selectTab(0);
+      return true;
+    }
+    return false;
+  }
 
   /// One tab to the right (1) or left (-1); the ends stay put.
   void step(int by) {
@@ -34,6 +59,8 @@ class NavCubit extends Cubit<NavState> {
         openFolder: index == foldersTab && state.currentIndex == foldersTab
             ? () => null
             : null,
+        // Picking a tab by hand forgets where a folder came from.
+        folderFrom: () => null,
         scrollToTopTick: index == state.currentIndex
             ? state.scrollToTopTick + 1
             : null,

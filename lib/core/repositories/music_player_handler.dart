@@ -28,6 +28,7 @@ class MusicPlayerHandler extends BaseAudioHandler implements MusicRepository {
     _player.playingStream.listen((_) => _broadcastState());
     _sequence.listen((sequence) {
       final song = _current(sequence);
+      final art = _item?.id == song?.id ? _item?.artUri : null;
       _item = song == null
           ? null
           : MediaItem(
@@ -36,8 +37,10 @@ class MusicPlayerHandler extends BaseAudioHandler implements MusicRepository {
               artist: song.artist,
               album: song.album,
               duration: song.duration,
+              artUri: art,
             );
       _publishItem();
+      if (song != null && art == null) unawaited(_addArtwork(song));
     });
     _player.processingStateStream.listen((processing) async {
       if (processing != ProcessingState.completed) return;
@@ -370,6 +373,24 @@ class MusicPlayerHandler extends BaseAudioHandler implements MusicRepository {
     _sleepLabel = label;
     _publishItem();
     _broadcastState();
+  }
+
+  var _artSlot = 0;
+
+  /// The cover for the notification and lock screen, which take a file. Two
+  /// names alternate, so the cache does not grow with the library.
+  Future<void> _addArtwork(Song song) async {
+    final bytes = await _library
+        .artwork(song.id)
+        .catchError((Object _) => null);
+    if (bytes == null || bytes.isEmpty || _item?.id != song.id) return;
+    final file = File(
+      '${Directory.systemTemp.path}/now_playing_${_artSlot ^= 1}.img',
+    );
+    await file.writeAsBytes(bytes);
+    if (_item?.id != song.id) return;
+    _item = _item!.copyWith(artUri: Uri.file(file.path));
+    _publishItem();
   }
 
   void _publishItem() {

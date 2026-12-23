@@ -6,6 +6,7 @@ class NavState extends Equatable {
     this.isBarVisible = true,
     this.scrollToTopTick = 0,
     this.openFolder,
+    this.folderFrom,
   });
 
   final int currentIndex;
@@ -15,16 +16,21 @@ class NavState extends Equatable {
   /// The folder shown inside the Folders tab, or null for the folder list.
   final String? openFolder;
 
+  /// The tab the open folder was opened from, so back returns there.
+  final int? folderFrom;
+
   NavState copyWith({
     int? currentIndex,
     bool? isBarVisible,
     int? scrollToTopTick,
     String? Function()? openFolder,
+    int? Function()? folderFrom,
   }) => NavState(
     currentIndex: currentIndex ?? this.currentIndex,
     isBarVisible: isBarVisible ?? this.isBarVisible,
     scrollToTopTick: scrollToTopTick ?? this.scrollToTopTick,
     openFolder: openFolder == null ? this.openFolder : openFolder(),
+    folderFrom: folderFrom == null ? this.folderFrom : folderFrom(),
   );
 
   @override
@@ -33,5 +39,6 @@ class NavState extends Equatable {
     isBarVisible,
     scrollToTopTick,
     openFolder,
+    folderFrom,
   ];
 }
