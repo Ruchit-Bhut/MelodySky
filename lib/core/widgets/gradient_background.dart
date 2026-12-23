@@ -75,3 +75,8 @@ Color glassFillOf(BuildContext context) {
       ? AppGradients.glassFill(theme.brightness)
       : theme.colorScheme.secondaryContainer;
 }
+
+/// A hairline round a glass pill, so it stands out from the light behind it.
+BorderSide glassEdge(BuildContext context) => BorderSide(
+  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.14),
+);

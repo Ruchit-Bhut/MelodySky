@@ -98,116 +98,129 @@ class TabAppBar extends StatelessWidget {
           final open =
               ((constraints.maxHeight - top - kToolbarHeight - below) / range)
                   .clamp(0.0, 1.0);
-          return DecoratedBox(
-            decoration: BoxDecoration(
-              // Clear over the glow while open; solid enough to read the title
-              // over the content once collapsed.
-              color: background.withValues(alpha: 0.92 * (1 - open)),
-              // A hairline once content passes underneath.
-              border: Border(
-                bottom: BorderSide(
-                  color: colors.outline.withValues(alpha: 1 - open),
-                  width: 0.5,
-                ),
+          // Frosted once collapsed: the glow behind shows through as one
+          // colour, and what scrolls under it is blurred, not hidden.
+          return ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: 24 * (1 - open),
+                sigmaY: 24 * (1 - open),
               ),
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              clipBehavior: Clip.hardEdge,
-              children: [
-                if (icon != null)
-                  Positioned(
-                    // Off the side edge only: a cut lower edge looks broken.
-                    right: -24,
-                    bottom: 4 + extraHeight * open,
-                    child: ExcludeSemantics(
-                      child: Icon(
-                        icon,
-                        size: 124,
-                        color: colors.surfaceContainerHigh.withValues(
-                          // Gone early where something passes over it.
-                          alpha: overlay == null
-                              ? open
-                              : (open * 2 - 1).clamp(0.0, 1.0),
-                        ),
-                      ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: background.withValues(alpha: 0.45 * (1 - open)),
+                  // A hairline once content passes underneath.
+                  border: Border(
+                    bottom: BorderSide(
+                      color: colors.outline.withValues(alpha: 1 - open),
+                      width: 0.5,
                     ),
                   ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    // On a low screen the title stays beside the back button.
-                    leading == null
-                        ? 20
-                        : lerpDouble(56, 20, isShort(context) ? 0 : open)!,
-                    0,
-                    lerpDouble(collapsedEnd, 20, open)!,
-                    lerpDouble(14, 12 + extraHeight, open)! + below,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: .end,
-                    crossAxisAlignment: .start,
-                    children: [
-                      if (greeting case final greeting?)
-                        ClipRect(
-                          child: Align(
-                            alignment: Alignment.bottomLeft,
-                            heightFactor: open,
-                            child: Opacity(
-                              opacity: open,
-                              child: Text(
-                                greeting,
-                                textScaler: textScaler,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    if (icon != null)
+                      Positioned(
+                        // Off the side edge only: a cut lower edge looks broken.
+                        right: -24,
+                        bottom: 4 + extraHeight * open,
+                        child: ExcludeSemantics(
+                          child: Icon(
+                            icon,
+                            size: 124,
+                            // The accent, so it reads on any glow or on black.
+                            color: colors.primary.withValues(
+                              // Gone early where something passes over it.
+                              alpha:
+                                  0.16 *
+                                  (overlay == null
+                                      ? open
+                                      : (open * 2 - 1).clamp(0.0, 1.0)),
                             ),
                           ),
                         ),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          textScaler: textScaler,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: 'Manrope',
-                            fontSize: lerpDouble(20, 32, open),
-                            height: 1.25,
-                            fontWeight: FontWeight.w700,
-                            // Manrope is a variable font.
-                            fontVariations: const [FontVariation('wght', 700)],
-                            color: colors.onSurface,
-                          ),
-                        ),
                       ),
-                      ClipRect(
-                        child: Align(
-                          alignment: Alignment.topLeft,
-                          heightFactor: open,
-                          child: Opacity(
-                            opacity: open,
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        // On a low screen the title stays beside the back button.
+                        leading == null
+                            ? 20
+                            : lerpDouble(56, 20, isShort(context) ? 0 : open)!,
+                        0,
+                        lerpDouble(collapsedEnd, 20, open)!,
+                        lerpDouble(14, 12 + extraHeight, open)! + below,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: .end,
+                        crossAxisAlignment: .start,
+                        children: [
+                          if (greeting case final greeting?)
+                            ClipRect(
+                              child: Align(
+                                alignment: Alignment.bottomLeft,
+                                heightFactor: open,
+                                child: Opacity(
+                                  opacity: open,
+                                  child: Text(
+                                    greeting,
+                                    textScaler: textScaler,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Semantics(
+                            header: true,
                             child: Text(
-                              subtitle,
+                              title,
                               textScaler: textScaler,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 14,
-                                color: colors.onSurfaceVariant,
+                                fontFamily: 'Manrope',
+                                fontSize: lerpDouble(20, 32, open),
+                                height: 1.25,
+                                fontWeight: FontWeight.w700,
+                                // Manrope is a variable font.
+                                fontVariations: const [
+                                  FontVariation('wght', 700),
+                                ],
+                                color: colors.onSurface,
                               ),
                             ),
                           ),
-                        ),
+                          ClipRect(
+                            child: Align(
+                              alignment: Alignment.topLeft,
+                              heightFactor: open,
+                              child: Opacity(
+                                opacity: open,
+                                child: Text(
+                                  subtitle,
+                                  textScaler: textScaler,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    ?overlay?.call(context, 1 - open, constraints.biggest),
+                  ],
                 ),
-                ?overlay?.call(context, 1 - open, constraints.biggest),
-              ],
+              ),
             ),
           );
         },

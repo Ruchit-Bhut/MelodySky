@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../settings/widgets/settings_section.dart';
 import '../../settings/widgets/settings_tile.dart';
 import '../cubit/gesture_cubit.dart';
+import '../../../core/widgets/squash_switch.dart';
 
 /// Settings > Gestures. Every gesture is off until turned on here.
 class GestureSettings extends StatelessWidget {
@@ -27,7 +28,7 @@ class GestureSettings extends StatelessWidget {
         title: title,
         subtitle: subtitle,
         onTap: enabled ? () => set(!on) : null,
-        trailing: Switch(value: on, onChanged: enabled ? set : null),
+        trailing: SquashSwitch(value: on, onChanged: enabled ? set : null),
       ),
     );
     return BlocBuilder<GestureCubit, GestureState>(

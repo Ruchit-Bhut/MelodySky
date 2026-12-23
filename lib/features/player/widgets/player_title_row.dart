@@ -10,6 +10,7 @@ import '../../favorites/cubit/favorites_cubit.dart';
 import '../bloc/player_bloc.dart';
 import '../bloc/player_state.dart';
 import 'marquee_text.dart';
+import '../../../core/widgets/liquid_heart.dart';
 
 class PlayerTitleRow extends StatelessWidget {
   const PlayerTitleRow({super.key, required this.onOpenFolder});
@@ -206,9 +207,10 @@ class _FavoriteButtonState extends State<_FavoriteButton>
               end: favorite ? colors.primary : colors.onSurfaceVariant,
             ),
             duration: Motion.of(context).fast,
-            builder: (context, color, _) => Icon(
-              favorite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
-              color: color,
+            builder: (context, color, _) => LiquidHeart(
+              filled: favorite,
+              fill: colors.primary,
+              outline: color!,
             ),
           ),
         ),

@@ -241,6 +241,49 @@ class _Sections extends StatelessWidget {
           const SectionHeader('Made for you'),
           MixGrid(mixes: home.mixes),
         ),
+      if (added.isNotEmpty)
+        _Titled(
+          SectionHeader(
+            'Recently added',
+            onSeeAll: () => _openList(context, 'Recently added', added),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            // A card of its own, so the list reads apart from the page.
+            child: Material(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              clipBehavior: Clip.antiAlias,
+              borderRadius: BorderRadius.circular(24),
+              child: Column(
+                children: [
+                  for (var i = 0; i < added.length && i < _added; i++)
+                    SongRow(
+                      key: ValueKey(added[i].id),
+                      songs: added,
+                      index: i,
+                      trailing: Row(
+                        mainAxisSize: .min,
+                        children: [
+                          Text(formatTime(added[i].duration)),
+                          IconButton(
+                            tooltip: 'More for ${added[i].title}',
+                            icon: const Icon(
+                              PhosphorIconsRegular.dotsThreeVertical,
+                            ),
+                            onPressed: () => showPlayerOptions(
+                              context,
+                              of: added[i],
+                              onOpenFolder: nav.openFolder,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       if (summary.folders.isNotEmpty)
         _Titled(
           SectionHeader(
@@ -259,40 +302,6 @@ class _Sections extends StatelessWidget {
                 onTap: () => nav.openFolder(folder.path),
               );
             },
-          ),
-        ),
-      if (added.isNotEmpty)
-        _Titled(
-          SectionHeader(
-            'Recently added',
-            onSeeAll: () => _openList(context, 'Recently added', added),
-          ),
-          Column(
-            children: [
-              for (var i = 0; i < added.length && i < _added; i++)
-                SongRow(
-                  key: ValueKey(added[i].id),
-                  songs: added,
-                  index: i,
-                  trailing: Row(
-                    mainAxisSize: .min,
-                    children: [
-                      Text(formatTime(added[i].duration)),
-                      IconButton(
-                        tooltip: 'More for ${added[i].title}',
-                        icon: const Icon(
-                          PhosphorIconsRegular.dotsThreeVertical,
-                        ),
-                        onPressed: () => showPlayerOptions(
-                          context,
-                          of: added[i],
-                          onOpenFolder: nav.openFolder,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
           ),
         ),
     ];

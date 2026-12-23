@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // Light
-  static const lightPrimary = Color(0xFFDD5A2B);
+  static const lightPrimary = Color(0xFFC84F22);
   static const lightSecondary = Color(0xFF2F5583);
   static const lightBackground = Color(0xFFF7F5F0);
   static const lightSurface = Color(0xFFFFFFFF);
-  static const lightSurfaceContainer = Color(0xFFEFEBE3);
+  static const lightSurfaceContainer = Color(0xFFE6E0D5);
   static const lightTextPrimary = Color(0xFF1B1D22);
   static const lightTextSecondary = Color(0xFF5F6470);
-  static const lightOutline = Color(0xFFE2DDD3);
+  static const lightOutline = Color(0xFFCCC5B8);
   static const lightError = Color(0xFFD93F3F);
   // Text buttons: a deeper orange, readable as text.
   static const lightTextButton = Color(0xFFB8461C);
@@ -18,16 +18,16 @@ class AppColors {
   static const darkPrimary = Color(0xFFFF7A45);
   static const darkSecondary = Color(0xFF8FB3E0);
   static const darkBackground = Color(0xFF0E1013);
-  static const darkSurface = Color(0xFF16191E);
-  static const darkSurfaceContainer = Color(0xFF1F2329);
+  static const darkSurface = Color(0xFF1C2128);
+  static const darkSurfaceContainer = Color(0xFF262B33);
   static const darkTextPrimary = Color(0xFFF2F0EB);
   static const darkTextSecondary = Color(0xFFA0A4AD);
-  static const darkOutline = Color(0xFF2A2F36);
+  static const darkOutline = Color(0xFF3A4049);
   static const darkError = Color(0xFFFF6B6B);
 
   // AMOLED
   static const amoledBackground = Color(0xFF000000);
-  static const amoledSurface = Color(0xFF0C0D10);
+  static const amoledSurface = Color(0xFF16181C);
 
   // The turntable: the same in every theme, like the real thing.
   static const vinyl = Color(0xFF0D0E10);

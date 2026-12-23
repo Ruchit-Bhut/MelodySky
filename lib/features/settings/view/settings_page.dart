@@ -24,6 +24,7 @@ import '../../listen_together/view/listen_together_page.dart';
 import '../widgets/phase_preview.dart';
 import '../widgets/settings_tile.dart';
 import 'hidden_folders_page.dart';
+import '../../../core/widgets/squash_switch.dart';
 
 // Placeholder until the policy is published.
 const _privacyPolicyUrl = 'https://example.com/melodysky/privacy';
@@ -98,7 +99,7 @@ class _AppearanceSection extends StatelessWidget {
                 title: 'Scratch to seek',
                 subtitle: 'Turn the record to move through the song',
                 onTap: () => settings.setScratchToSeek(!scratch),
-                trailing: Switch(
+                trailing: SquashSwitch(
                   value: scratch,
                   onChanged: settings.setScratchToSeek,
                 ),
@@ -112,7 +113,7 @@ class _AppearanceSection extends StatelessWidget {
                 title: 'Background glow',
                 subtitle: 'Soft coloured light behind each screen',
                 onTap: () => settings.setBackgroundGlow(!glow),
-                trailing: Switch(
+                trailing: SquashSwitch(
                   value: glow,
                   onChanged: settings.setBackgroundGlow,
                 ),
@@ -127,7 +128,7 @@ class _AppearanceSection extends StatelessWidget {
                 subtitle:
                     'Dawn, Day, Dusk and Night lights; off is always Dusk',
                 onTap: () => settings.setFollowTimeOfDay(!follow),
-                trailing: Switch(
+                trailing: SquashSwitch(
                   value: follow,
                   onChanged: settings.setFollowTimeOfDay,
                 ),
@@ -144,7 +145,7 @@ class _AppearanceSection extends StatelessWidget {
                 title: 'Startup animation',
                 subtitle: 'Play the record intro when the app opens',
                 onTap: () => settings.setStartupAnimation(!intro),
-                trailing: Switch(
+                trailing: SquashSwitch(
                   value: intro,
                   onChanged: settings.setStartupAnimation,
                 ),
@@ -158,7 +159,7 @@ class _AppearanceSection extends StatelessWidget {
                 title: 'Reduce effects',
                 subtitle: 'Solid navigation bar, no blur',
                 onTap: () => settings.setReduceEffects(!reduce),
-                trailing: Switch(
+                trailing: SquashSwitch(
                   value: reduce,
                   onChanged: settings.setReduceEffects,
                 ),
@@ -178,7 +179,7 @@ class _AppearanceSection extends StatelessWidget {
                             icon: PhosphorIconsRegular.moon,
                             title: 'Pure black (AMOLED)',
                             onTap: settings.toggleAmoled,
-                            trailing: Switch(
+                            trailing: SquashSwitch(
                               value: amoled,
                               onChanged: (_) => settings.toggleAmoled(),
                             ),
@@ -298,7 +299,10 @@ class _PlaybackSection extends StatelessWidget {
             icon: PhosphorIconsRegular.infinity,
             title: 'Gapless playback',
             onTap: () => settings.setGapless(!gapless),
-            trailing: Switch(value: gapless, onChanged: settings.setGapless),
+            trailing: SquashSwitch(
+              value: gapless,
+              onChanged: settings.setGapless,
+            ),
           ),
         ),
         BlocSelector<SettingsCubit, SettingsState, Duration>(
@@ -339,7 +343,7 @@ class _PlaybackSection extends StatelessWidget {
             title: 'Shake to extend sleep timer',
             subtitle: 'Adds 5 minutes',
             onTap: () => settings.setShakeToExtend(!shake),
-            trailing: Switch(
+            trailing: SquashSwitch(
               value: shake,
               onChanged: settings.setShakeToExtend,
             ),

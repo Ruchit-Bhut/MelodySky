@@ -153,21 +153,16 @@ class FloatingNavBar extends StatelessWidget {
                             // The ring is a pixel outside the circle.
                             clipBehavior: Clip.none,
                             children: [
-                              // One circle that slides to the chosen tab. Each
+                              // One pill that glides to the chosen tab. Each
                               // tab is 48 wide with 1 on either side.
-                              AnimatedPositioned(
-                                duration: Motion.of(context).normal,
-                                curve: Motion.emphasizedCurve,
-                                left: currentIndex * 50.0 + 1,
-                                top: 0,
-                                width: 48,
-                                height: 48,
+                              _GlidePill(
+                                index: currentIndex,
                                 child: _tint(
                                   context,
                                   _halos[currentIndex],
                                   (color) => DecoratedBox(
                                     decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
+                                      borderRadius: BorderRadius.circular(24),
                                       color: isDark
                                           ? AppColors.darkTextPrimary
                                           : AppColors.lightNavActive,
@@ -216,6 +211,84 @@ class FloatingNavBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The pill behind the chosen tab. Its front edge runs ahead and its back edge
+/// follows, so it stretches while it travels and is round again on arrival.
+class _GlidePill extends StatefulWidget {
+  const _GlidePill({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_GlidePill> createState() => _GlidePillState();
+}
+
+class _GlidePillState extends State<_GlidePill>
+    with SingleTickerProviderStateMixin {
+  late final _move = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+    value: 1,
+  );
+  late double _from = _left(widget.index);
+  late double _to = _from;
+  late double _fromEnd = _from + 48;
+  late double _toEnd = _from + 48;
+
+  static double _left(int index) => index * 50.0 + 1;
+
+  // Where the two edges are right now.
+  (double, double) get _edges {
+    final t = _move.value;
+    final forward = _to > _from;
+    final front = Curves.easeOutCubic.transform(t);
+    final back = Curves.easeInOutCubic.transform(t);
+    return (
+      _from + (_to - _from) * (forward ? back : front),
+      _fromEnd + (_toEnd - _fromEnd) * (forward ? front : back),
+    );
+  }
+
+  @override
+  void didUpdateWidget(_GlidePill old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    // From wherever it is now, so a quick second tap does not jump.
+    final (from, fromEnd) = _edges;
+    _from = from;
+    _fromEnd = fromEnd;
+    _to = _left(widget.index);
+    _toEnd = _to + 48;
+    if (Motion.of(context).reduced) {
+      _move.value = 1;
+    } else {
+      _move.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _move.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _move,
+    child: widget.child,
+    builder: (context, child) {
+      final (left, end) = _edges;
+      return Positioned(
+        left: left,
+        top: 0,
+        width: end - left,
+        height: 48,
+        child: child!,
+      );
+    },
+  );
 }
 
 /// [builder] with a colour that cross-fades when the tab changes.

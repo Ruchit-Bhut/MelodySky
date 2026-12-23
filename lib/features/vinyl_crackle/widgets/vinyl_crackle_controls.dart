@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../equalizer/widgets/sound_chip.dart';
 import '../cubit/vinyl_crackle_cubit.dart';
+import '../../../core/widgets/squash_switch.dart';
 
 /// On the Sound effects page. Hidden while the sound file is missing.
 class VinylCrackleControls extends StatelessWidget {
@@ -16,8 +17,7 @@ class VinylCrackleControls extends StatelessWidget {
           ? Column(
               crossAxisAlignment: .stretch,
               children: [
-                const Divider(height: 32),
-                SwitchListTile(
+                SquashSwitchTile(
                   title: const Text('Vinyl crackle'),
                   subtitle: const Text('A soft record hiss under the music'),
                   value: state.enabled,

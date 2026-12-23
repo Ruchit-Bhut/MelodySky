@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../cubit/albums_cubit.dart';
 import '../models/album.dart';
+import '../../../core/widgets/origin_menu.dart';
 
 /// Playlists | Albums, then the sort and Grid | Shelf for albums.
 class AlbumsHeader extends StatelessWidget {
@@ -37,13 +38,12 @@ class AlbumsHeader extends StatelessWidget {
               child: Row(
                 children: [
                   Flexible(
-                    child: PopupMenuButton<AlbumSort>(
+                    child: OriginMenuButton<AlbumSort>(
                       tooltip: 'Sort albums',
-                      initialValue: sort,
                       onSelected: albums.setSort,
-                      itemBuilder: (_) => [
+                      items: [
                         for (final s in AlbumSort.values)
-                          PopupMenuItem(value: s, child: Text(s.label)),
+                          OriginMenuItem(s, s.label, selected: s == sort),
                       ],
                       child: Padding(
                         padding: const EdgeInsets.symmetric(

@@ -7,6 +7,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/theme/motion.dart';
 import '../../../core/widgets/expand_from_rect_route.dart';
 import '../../../core/widgets/motion_widgets.dart';
+import '../../christmas/widgets/snow_fall.dart';
 import '../../equalizer/widgets/sound_chip.dart';
 import '../../lyrics/view/lyrics_view.dart';
 import '../../shell/cubit/nav_cubit.dart';
@@ -231,6 +232,7 @@ class _FullPlayerPageState extends State<FullPlayerPage>
           const Positioned.fill(
             child: RouteReveal(order: 0, child: PlayerBackdrop()),
           ),
+          const Positioned.fill(child: SnowFall()),
           SafeArea(
             bottom: false,
             child: LayoutBuilder(

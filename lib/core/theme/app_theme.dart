@@ -144,7 +144,8 @@ class AppTheme {
       cardColor: card,
       // Flat: no tint when content scrolls under the app bar.
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.surface,
+        // Clear, so a page's glow runs up behind its title.
+        backgroundColor: Colors.transparent,
         foregroundColor: colors.onSurface,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
@@ -194,9 +195,20 @@ class AppTheme {
         thumbColor: selectable(colors.onPrimary, colors.onSurfaceVariant),
       ),
       sliderTheme: SliderThemeData(
+        trackHeight: 6,
         activeTrackColor: colors.primary,
         inactiveTrackColor: colors.outline,
         thumbColor: colors.primary,
+        overlayColor: colors.primary.withValues(alpha: 0.16),
+        // A ring round the thumb that grows when held.
+        thumbShape: const RoundSliderThumbShape(
+          enabledThumbRadius: 10,
+          pressedElevation: 6,
+        ),
+        // The value floats above the thumb while it is dragged.
+        showValueIndicator: ShowValueIndicator.onDrag,
+        valueIndicatorColor: colors.inverseSurface,
+        valueIndicatorTextStyle: TextStyle(color: colors.onInverseSurface),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: colors.primary,

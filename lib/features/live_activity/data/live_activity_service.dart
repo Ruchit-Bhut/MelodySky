@@ -7,11 +7,11 @@ import '../../../core/repositories/music_repository.dart';
 
 typedef LiveCall = Future<Object?> Function(String method, Object? arguments);
 
-/// Keeps the Dynamic Island (iOS) and the status-bar chip (Android) in step
-/// with the song. The system draws the moving time itself, so it is updated
-/// only when the song, play state or position jumps change.
-// shortcut: no buttons on the island or chip (iOS needs an App Intent in the
-// extension; Android would add a second player tile). The media controls cover it.
+/// Keeps the Dynamic Island and lock screen (iOS only) in step with the song.
+/// The system draws the moving time itself, so it is updated only when the
+/// song, play state or position jumps change.
+// shortcut: no buttons on the island (it needs an App Intent in the extension);
+// the lock screen's media controls cover it.
 class LiveActivityService {
   LiveActivityService(
     this._repository, {

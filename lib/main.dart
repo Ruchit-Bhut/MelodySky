@@ -100,17 +100,17 @@ Future<void> main() async {
       androidNotificationOngoing: false,
     ),
   );
-  final island = LiveActivityService(player)..start();
   if (Platform.isIOS) {
+    // The Dynamic Island and lock screen; Android has only its media card.
+    final island = LiveActivityService(player)..start();
     AppLifecycleListener(onResume: island.resume);
   } else if (Platform.isAndroid) {
-    // Android 13+ shows nothing until notifications are allowed; asked when the
-    // first song plays, then the chip is posted again.
+    // Android 13+ shows the media card only once notifications are allowed;
+    // asked when the first song plays.
     unawaited(
       player.isPlaying
           .firstWhere((playing) => playing)
-          .then((_) => const DeviceLibrary().requestNotifications())
-          .then((_) => island.resume()),
+          .then((_) => const DeviceLibrary().requestNotifications()),
     );
   }
   const device = DeviceLibrary();

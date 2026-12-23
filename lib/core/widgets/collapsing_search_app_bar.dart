@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../features/christmas/widgets/bar_trim.dart';
 import '../../features/search/data/search_scope.dart';
 import '../../features/search/view/search_page.dart';
 import 'gradient_background.dart';
@@ -60,14 +61,17 @@ class CollapsingSearchAppBar extends StatelessWidget {
           right: lerpDouble(16, actionsWidth + 8, p),
           width: lerpDouble(size.width - 32, 40, p),
           height: height,
-          child: _SearchPill(
-            hint: hint,
-            scope: scope,
-            height: height,
-            // The words fade out early.
-            hintOpacity: (1 - t / 0.4).clamp(0.0, 1.0),
-            // The icon moves from the left edge to the middle of the circle.
-            inset: lerpDouble(14, (40 - 24) / 2, p)!,
+          child: ChristmasTopper(
+            visible: (1 - t / 0.35).clamp(0.0, 1.0),
+            child: _SearchPill(
+              hint: hint,
+              scope: scope,
+              height: height,
+              // The words fade out early.
+              hintOpacity: (1 - t / 0.4).clamp(0.0, 1.0),
+              // The icon moves from the left edge to the middle of the circle.
+              inset: lerpDouble(14, (40 - 24) / 2, p)!,
+            ),
           ),
         );
       },
@@ -103,7 +107,7 @@ class _SearchPill extends StatelessWidget {
         flightShuttleBuilder: searchFlight,
         child: Material(
           color: glassFillOf(context),
-          shape: const StadiumBorder(),
+          shape: StadiumBorder(side: glassEdge(context)),
           clipBehavior: Clip.antiAlias,
           child: Builder(
             builder: (pill) => InkWell(

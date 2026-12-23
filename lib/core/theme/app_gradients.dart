@@ -175,6 +175,6 @@ abstract final class AppGradients {
 
   /// A search bar or chip standing on the light.
   static Color glassFill(Brightness brightness) => brightness == Brightness.dark
-      ? const Color(0x14FFFFFF)
-      : const Color(0xA6FFFFFF);
+      ? const Color(0x24FFFFFF)
+      : const Color(0xCCFFFFFF);
 }

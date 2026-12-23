@@ -36,7 +36,7 @@ class ContinueCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final quiet = TextStyle(fontSize: 12, color: colors.onSurfaceVariant);
-    const radius = BorderRadius.all(Radius.circular(12));
+    const radius = BorderRadius.all(Radius.circular(24));
     return BlocSelector<PlayerBloc, PlayerState, (Song?, bool)>(
       selector: (state) => (state.currentSong, state.isPlaying),
       builder: (context, data) {
@@ -47,64 +47,86 @@ class ContinueCard extends StatelessWidget {
           color: theme.cardColor,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: open,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 76),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 52,
-                      child: LaunchArtwork(
-                        radius: 10,
-                        child: SongArtwork(song: song, radius: 10),
+          child: Ink(
+            // A wash of the accent from the corner, so it is the hero card.
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  colors.primary.withValues(alpha: 0.28),
+                  colors.primary.withValues(alpha: 0),
+                ],
+              ),
+            ),
+            child: InkWell(
+              onTap: open,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 112),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 84,
+                        child: LaunchArtwork(
+                          radius: 16,
+                          child: SongArtwork(song: song, radius: 16),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: .min,
-                        crossAxisAlignment: .stretch,
-                        children: [
-                          Text(
-                            'Continue listening',
-                            style: quiet.copyWith(fontSize: 11),
-                          ),
-                          Text(
-                            song.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            song.artist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: quiet,
-                          ),
-                          const SizedBox(height: 4),
-                          _Progress(song: song, playing: current != null),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    RoundPressButton(
-                      size: 40,
-                      label: isPlaying ? 'Pause' : 'Play',
-                      onPressed: () => current == null
-                          ? _resume(context)
-                          : context.read<PlayerBloc>().add(
-                              const PlayPauseToggled(),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          mainAxisSize: .min,
+                          crossAxisAlignment: .stretch,
+                          children: [
+                            Text(
+                              'Continue listening',
+                              style: quiet.copyWith(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: colors.primary,
+                              ),
                             ),
-                      child: Icon(
-                        isPlaying
-                            ? PhosphorIconsFill.pause
-                            : PhosphorIconsFill.play,
-                        color: theme.cardColor,
+                            const SizedBox(height: 2),
+                            Text(
+                              song.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              song.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: quiet,
+                            ),
+                            const SizedBox(height: 10),
+                            _Progress(song: song, playing: current != null),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      RoundPressButton(
+                        size: 52,
+                        label: isPlaying ? 'Pause' : 'Play',
+                        onPressed: () => current == null
+                            ? _resume(context)
+                            : context.read<PlayerBloc>().add(
+                                const PlayPauseToggled(),
+                              ),
+                        child: Icon(
+                          isPlaying
+                              ? PhosphorIconsFill.pause
+                              : PhosphorIconsFill.play,
+                          color: theme.cardColor,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -137,7 +159,8 @@ class _Progress extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     Widget bar(double value) => LinearProgressIndicator(
       value: value.clamp(0, 1),
-      minHeight: 2,
+      minHeight: 4,
+      borderRadius: BorderRadius.circular(2),
       color: colors.primary,
       backgroundColor: colors.outline,
       semanticsLabel: 'Progress',

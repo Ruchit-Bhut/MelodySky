@@ -22,6 +22,7 @@ import '../../shell/widgets/tab_scroll_controller.dart';
 import '../../tags/view/fix_names_page.dart';
 import '../../tags/widgets/batch_dialog.dart';
 import '../../wifi_transfer/view/wifi_transfer_page.dart';
+import '../../../core/widgets/origin_menu.dart';
 
 class FoldersPage extends StatelessWidget {
   const FoldersPage({super.key, required this.index});
@@ -107,15 +108,15 @@ class FoldersPage extends StatelessWidget {
                               '${counted(songs, 'song')}',
                     icon: PhosphorIconsRegular.folder,
                     actions: [
-                      PopupMenuButton<VoidCallback>(
+                      OriginMenuButton<VoidCallback>(
                         tooltip: 'Folder options',
                         onSelected: (action) => action(),
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: () => Navigator.of(context).push(
+                        items: [
+                          OriginMenuItem(
+                            () => Navigator.of(context).push(
                               WifiTransferPage.route(context.read<NavCubit>()),
                             ),
-                            child: const Text('Wi-Fi transfer'),
+                            'Wi-Fi transfer',
                           ),
                         ],
                       ),
@@ -144,12 +145,12 @@ class FoldersPage extends StatelessWidget {
                                   ),
                                   title: Text(folderName(folder)),
                                   subtitle: Text(counted(count, 'song')),
-                                  trailing: PopupMenuButton<VoidCallback>(
+                                  trailing: OriginMenuButton<VoidCallback>(
                                     tooltip: 'More for ${folderName(folder)}',
                                     onSelected: (action) => action(),
-                                    itemBuilder: (_) => [
-                                      PopupMenuItem(
-                                        value: () => Navigator.of(context).push(
+                                    items: [
+                                      OriginMenuItem(
+                                        () => Navigator.of(context).push(
                                           FixNamesPage.route(
                                             context,
                                             title: 'Fix names',
@@ -160,19 +161,15 @@ class FoldersPage extends StatelessWidget {
                                                 .toList(),
                                           ),
                                         ),
-                                        child: const Text(
-                                          'Fix names in this folder',
-                                        ),
+                                        'Fix names in this folder',
                                       ),
-                                      PopupMenuItem(
-                                        value: () =>
-                                            useFolderImage(context, folder),
-                                        child: const Text('Use folder image'),
+                                      OriginMenuItem(
+                                        () => useFolderImage(context, folder),
+                                        'Use folder image',
                                       ),
-                                      PopupMenuItem(
-                                        value: () =>
-                                            _confirmHide(context, folder),
-                                        child: const Text('Hide folder'),
+                                      OriginMenuItem(
+                                        () => _confirmHide(context, folder),
+                                        'Hide folder',
                                       ),
                                     ],
                                   ),

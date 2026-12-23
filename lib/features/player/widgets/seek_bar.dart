@@ -22,13 +22,23 @@ class SeekBar extends StatefulWidget {
   State<SeekBar> createState() => _SeekBarState();
 }
 
-class _SeekBarState extends State<SeekBar> with SingleTickerProviderStateMixin {
+class _SeekBarState extends State<SeekBar> with TickerProviderStateMixin {
   static const _step = Duration(seconds: 10);
   static const _growTime = Duration(milliseconds: 180);
   static const _shrinkTime = Duration(milliseconds: 220);
 
   /// 0 is the thin line, 1 the thick one with its thumb.
   late final AnimationController _grow;
+
+  /// How fast the finger is going, -1 to 1. The bar leans into the move and
+  /// swings back to level when the finger lifts.
+  late final AnimationController _tilt = AnimationController(
+    vsync: this,
+    lowerBound: -1,
+    upperBound: 1,
+    value: 0,
+  );
+  Duration? _lastStamp;
 
   /// A finger is on the bar.
   bool _held = false;
@@ -49,6 +59,7 @@ class _SeekBarState extends State<SeekBar> with SingleTickerProviderStateMixin {
   @override
   void dispose() {
     _grow.dispose();
+    _tilt.dispose();
     super.dispose();
   }
 
@@ -110,13 +121,26 @@ class _SeekBarState extends State<SeekBar> with SingleTickerProviderStateMixin {
   }
 
   void _start(DragStartDetails details) {
+    _lastStamp = details.sourceTimeStamp;
     _flag = _flagAt(details.localPosition.dx);
     if (_flag != null) return;
     if (_player.state.duration == Duration.zero) return;
     context.read<SeekDragCubit>().start(_at(details.localPosition.dx));
   }
 
+  void _lean(DragUpdateDetails details) {
+    final now = details.sourceTimeStamp;
+    final before = _lastStamp;
+    _lastStamp = now;
+    if (before == null || now == null || now <= before) return;
+    final speed = details.delta.dx / ((now - before).inMicroseconds / 1e6);
+    // 2500 px/s is a quick scrub, which leans it all the way.
+    final target = (speed / 2500).clamp(-1.0, 1.0);
+    _tilt.value += (target - _tilt.value) * 0.3;
+  }
+
   void _update(DragUpdateDetails details) {
+    _lean(details);
     final flag = _flag;
     if (flag != null) {
       context.read<PracticeCubit>().moveFlag(
@@ -136,6 +160,13 @@ class _SeekBarState extends State<SeekBar> with SingleTickerProviderStateMixin {
 
   void _end() {
     _release();
+    _tilt.animateTo(
+      0,
+      duration: Motion.of(context).reduced
+          ? Duration.zero
+          : const Duration(milliseconds: 500),
+      curve: Curves.elasticOut,
+    );
     if (_flag != null) {
       _flag = null;
       return;
@@ -199,6 +230,7 @@ class _SeekBarState extends State<SeekBar> with SingleTickerProviderStateMixin {
                                 ? 0
                                 : (at.inMilliseconds / total).clamp(0, 1),
                             grow: _grow,
+                            tilt: _tilt,
                             track: colors.outline,
                             active: colors.primary,
                             border: colors.surface,
@@ -250,12 +282,16 @@ class SeekTrackPainter extends CustomPainter {
     required this.track,
     required this.active,
     required this.border,
+    this.tilt,
     this.flagA,
     this.flagB,
-  }) : super(repaint: grow);
+  }) : super(repaint: tilt == null ? grow : Listenable.merge([grow, tilt]));
 
   final double progress;
   final Animation<double> grow;
+
+  /// How far the bar leans, -1 to 1; null for level.
+  final Animation<double>? tilt;
   final Color track;
   final Color active;
 
@@ -273,6 +309,17 @@ class SeekTrackPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // At most 3 degrees, so the ends move less than 9 px.
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..rotate((tilt?.value ?? 0) * 0.05)
+      ..translate(-size.width / 2, -size.height / 2);
+    _draw(canvas, size);
+    canvas.restore();
+  }
+
+  void _draw(Canvas canvas, Size size) {
     final y = size.height / 2;
     final half = thickness / 2;
     void bar(double width, Color color) => canvas.drawRRect(
@@ -311,8 +358,16 @@ class SeekTrackPainter extends CustomPainter {
     if (fb != null) flag(fb, left: false);
     if (grow.value == 0) return;
     final thumb = Offset(size.width * progress, y);
-    canvas.drawCircle(thumb, 9 * grow.value, Paint()..color = border);
-    canvas.drawCircle(thumb, 7 * grow.value, Paint()..color = active);
+    // The thumb stretches the way the bar leans, longer when it is quicker.
+    final stretch = 1 + 0.6 * (tilt?.value.abs() ?? 0);
+    Rect around(double r) => Rect.fromCenter(
+      center: thumb,
+      width: 2 * r * stretch * grow.value,
+      height: 2 * r * grow.value,
+    );
+    canvas
+      ..drawOval(around(9), Paint()..color = border)
+      ..drawOval(around(7), Paint()..color = active);
   }
 
   @override

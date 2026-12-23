@@ -12,8 +12,6 @@ import 'album_tone.dart';
 class PlayerBackdrop extends StatelessWidget {
   const PlayerBackdrop({super.key});
 
-  static const _clay = Color(0xFF9E4A26);
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -43,11 +41,8 @@ class PlayerBackdrop extends StatelessWidget {
           // Gone by 55% of the height.
           0.55 * size.height / size.width,
         ),
-        GlowLayer(
-          _clay.withValues(alpha: 0.15),
-          const Alignment(-0.9, 1.1),
-          0.8,
-        ),
+        // Nothing at the bottom, so the queue sits on the same colour.
+        GlowLayer.none,
       );
     }
     return GradientBackground(

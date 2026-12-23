@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/widgets/glow_page.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -47,40 +50,43 @@ class PlaylistPage extends StatelessWidget {
       selector: (state) => state.byId(id),
       builder: (context, playlist) {
         if (playlist == null) return const Scaffold();
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(playlist.name),
-            actions: [
-              IconButton(
-                tooltip: 'Delete playlist',
-                icon: const Icon(PhosphorIconsRegular.trash),
-                onPressed: () => _delete(context, playlist.name),
-              ),
-            ],
-          ),
-          body: BlocBuilder<LibraryCubit, LibraryState>(
-            builder: (context, library) {
-              Widget crossfade(Widget child) => AnimatedSwitcher(
-                duration: Motion.of(context).normal,
-                child: child,
-              );
-              if (library.status == LibraryStatus.loading) {
-                return crossfade(const ListSkeleton());
-              }
-              final byId = {for (final song in library.songs) song.id: song};
-              // Songs that are gone or hidden are left out, not deleted.
-              final songs = <Song>[
-                for (final songId in playlist.songIds) ?byId[songId],
-              ];
-              return crossfade(
-                SongList(
-                  songs: songs,
-                  emptyText: 'Add songs from the player menu.',
-                  onRemove: (song) =>
-                      context.read<PlaylistsCubit>().removeSong(id, song.id),
+        return GlowPage(
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
+              title: Text(playlist.name),
+              actions: [
+                IconButton(
+                  tooltip: 'Delete playlist',
+                  icon: const Icon(PhosphorIconsRegular.trash),
+                  onPressed: () => _delete(context, playlist.name),
                 ),
-              );
-            },
+              ],
+            ),
+            body: BlocBuilder<LibraryCubit, LibraryState>(
+              builder: (context, library) {
+                Widget crossfade(Widget child) => AnimatedSwitcher(
+                  duration: Motion.of(context).normal,
+                  child: child,
+                );
+                if (library.status == LibraryStatus.loading) {
+                  return crossfade(const ListSkeleton());
+                }
+                final byId = {for (final song in library.songs) song.id: song};
+                // Songs that are gone or hidden are left out, not deleted.
+                final songs = <Song>[
+                  for (final songId in playlist.songIds) ?byId[songId],
+                ];
+                return crossfade(
+                  SongList(
+                    songs: songs,
+                    emptyText: 'Add songs from the player menu.',
+                    onRemove: (song) =>
+                        context.read<PlaylistsCubit>().removeSong(id, song.id),
+                  ),
+                );
+              },
+            ),
           ),
         );
       },

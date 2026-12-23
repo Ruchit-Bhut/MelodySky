@@ -14,7 +14,8 @@ class FestivalLabel extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocSelector<FestivalCubit, FestivalState, String?>(
         selector: (state) => state.festival?.id,
-        builder: (context, id) => id == null
+        // Christmas is the snow and the bar; the record stays plain.
+        builder: (context, id) => id == null || id == 'christmas'
             ? const SizedBox.shrink()
             : IgnorePointer(
                 child: CustomPaint(

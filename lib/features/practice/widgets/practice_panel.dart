@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/utils/format.dart';
 import '../../player/bloc/player_bloc.dart';
 import '../cubit/practice_cubit.dart';
+import '../../../core/widgets/squash_switch.dart';
 
 /// Under the seek bar while practice mode is on.
 class PracticePanel extends StatelessWidget {
@@ -116,7 +117,7 @@ class PracticePanel extends StatelessWidget {
                   'This phone cannot change the key.',
                   style: theme.textTheme.bodySmall,
                 ),
-              SwitchListTile(
+              SquashSwitchTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 title: const Text('Keep speed and key when I leave'),

@@ -10,8 +10,17 @@ class SnowFall extends StatelessWidget {
   const SnowFall({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      christmasOn(context) ? const _Fall() : const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    if (!christmasOn(context)) return const SizedBox.shrink();
+    // The player and other pages are calm: the snow fades as they open.
+    final covered = ModalRoute.of(context)?.secondaryAnimation;
+    return covered == null
+        ? const _Fall()
+        : FadeTransition(
+            opacity: ReverseAnimation(covered),
+            child: const _Fall(),
+          );
+  }
 }
 
 class _Fall extends StatefulWidget {

@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/widgets/glow_page.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/models/song.dart';
@@ -17,14 +20,17 @@ class SongListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: BlocBuilder<LibraryCubit, LibraryState>(
-        builder: (context, state) => AnimatedSwitcher(
-          duration: Motion.of(context).normal,
-          child: state.status == LibraryStatus.loading
-              ? const ListSkeleton()
-              : SongList(songs: select(state.songs)),
+    return GlowPage(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(title)),
+        body: BlocBuilder<LibraryCubit, LibraryState>(
+          builder: (context, state) => AnimatedSwitcher(
+            duration: Motion.of(context).normal,
+            child: state.status == LibraryStatus.loading
+                ? const ListSkeleton()
+                : SongList(songs: select(state.songs)),
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/presets.dart';
@@ -36,9 +37,16 @@ class BandSliders extends StatelessWidget {
     final change = onChanged;
 
     // Text is clamped so many bands still fit side by side.
-    Widget label(String value) => FittedBox(
+    Widget label(String value, {bool lit = false}) => FittedBox(
       fit: BoxFit.scaleDown,
-      child: Text(value, style: text, maxLines: 1),
+      child: Text(
+        value,
+        maxLines: 1,
+        // A band that has been moved is lit, so the shape reads at a glance.
+        style: lit && change != null
+            ? text.copyWith(color: colors.primary, fontWeight: FontWeight.w700)
+            : text,
+      ),
     );
 
     return Column(
@@ -46,7 +54,9 @@ class BandSliders extends StatelessWidget {
         Row(
           children: [
             for (final gain in gains)
-              Expanded(child: label('${_decibels(gain)} dB')),
+              Expanded(
+                child: label('${_decibels(gain)} dB', lit: gain.round() != 0),
+              ),
           ],
         ),
         Expanded(
@@ -55,14 +65,21 @@ class BandSliders extends StatelessWidget {
               values: [for (final gain in gains) (gain - min) / (max - min)],
               color: change == null ? colors.outline : colors.primary,
               inset: _inset,
+              flat: colors.onSurfaceVariant.withValues(alpha: 0.35),
+              zero: (0 - min) / (max - min),
             ),
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
-                trackHeight: 2,
-                activeTrackColor: colors.outline,
+                trackHeight: 6,
+                activeTrackColor: colors.primary.withValues(alpha: 0.35),
                 inactiveTrackColor: colors.outline,
-                thumbColor: colors.onSurface,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+                disabledActiveTrackColor: colors.outline,
+                thumbColor: change == null ? colors.outline : colors.primary,
+                showValueIndicator: ShowValueIndicator.never,
+                thumbShape: const RoundSliderThumbShape(
+                  enabledThumbRadius: 11,
+                  pressedElevation: 8,
+                ),
                 overlayShape: const RoundSliderOverlayShape(
                   overlayRadius: _inset,
                 ),
@@ -82,7 +99,13 @@ class BandSliders extends StatelessWidget {
                               '${_decibels(value)} decibels',
                           onChanged: change == null
                               ? null
-                              : (value) => change(i, value),
+                              : (value) {
+                                  // A tick for each whole decibel passed.
+                                  if (value.round() != gain.round()) {
+                                    HapticFeedback.selectionClick();
+                                  }
+                                  change(i, value);
+                                },
                         ),
                       ),
                     ),
@@ -107,7 +130,13 @@ class _CurvePainter extends CustomPainter {
     required this.values,
     required this.color,
     required this.inset,
+    required this.flat,
+    required this.zero,
   });
+
+  /// The colour and place of the 0 dB line.
+  final Color flat;
+  final double zero;
 
   /// 0 at the bottom of a track, 1 at the top.
   final List<double> values;
@@ -125,6 +154,15 @@ class _CurvePainter extends CustomPainter {
           size.height - inset - value.clamp(0, 1) * (size.height - 2 * inset),
         ),
     ];
+    final y0 =
+        size.height - inset - zero.clamp(0, 1) * (size.height - 2 * inset);
+    canvas.drawLine(
+      Offset(0, y0),
+      Offset(size.width, y0),
+      Paint()
+        ..color = flat
+        ..strokeWidth = 1,
+    );
     final path = Path()..moveTo(points.first.dx, points.first.dy);
     for (var i = 1; i < points.length; i++) {
       final from = points[i - 1];
@@ -132,16 +170,41 @@ class _CurvePainter extends CustomPainter {
       final middle = (from.dx + to.dx) / 2;
       path.cubicTo(middle, from.dy, middle, to.dy, to.dx, to.dy);
     }
+    // Light under the curve, then a soft glow and the line itself.
+    final area = Path.from(path)
+      ..lineTo(points.last.dx, size.height)
+      ..lineTo(points.first.dx, size.height)
+      ..close();
+    canvas.drawPath(
+      area,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color.withValues(alpha: 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
     canvas.drawPath(
       path,
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 2.5,
     );
   }
 
   @override
   bool shouldRepaint(_CurvePainter old) =>
-      old.color != color || old.values.join() != values.join();
+      old.color != color ||
+      old.flat != flat ||
+      old.values.join() != values.join();
 }

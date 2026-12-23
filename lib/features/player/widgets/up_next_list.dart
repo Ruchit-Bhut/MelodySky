@@ -141,7 +141,11 @@ class _UpNextListState extends State<UpNextList> {
                         end: 1.03,
                       ).chain(CurveTween(curve: Motion.standard)),
                     ),
-                    child: child,
+                    // Rows are see-through; the lifted one needs a backdrop.
+                    child: Material(
+                      color: theme.scaffoldBackgroundColor,
+                      child: child,
+                    ),
                   ),
                   onReorderItem: (oldIndex, newIndex) => context
                       .read<PlayerBloc>()
@@ -205,9 +209,9 @@ class _QueueTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Its own Material, so it keeps a background while being dragged.
+    // Its own Material, so the ripple and the drag handle have a surface.
     return Material(
-      color: Theme.of(context).scaffoldBackgroundColor,
+      type: MaterialType.transparency,
       child: PressScale(
         child: ListTile(
           leading: SizedBox.square(

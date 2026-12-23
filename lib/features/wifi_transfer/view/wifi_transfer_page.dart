@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/widgets/glow_page.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -37,41 +40,44 @@ class WifiTransferPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<WifiTransferCubit>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('Wi-Fi transfer')),
-      body: SafeArea(
-        child: !cubit.supported
-            ? const _Message('Wi-Fi transfer works on Android phones only.')
-            : BlocBuilder<WifiTransferCubit, WifiTransferState>(
-                builder: (context, state) => switch (state) {
-                  WifiTransferStarting() => const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                  final WifiTransferRunning running => _Running(running),
-                  WifiTransferNoWifi() => _Message(
-                    'Connect your phone to Wi-Fi, the same network as your '
-                    'computer, then try again.',
-                    action: 'Try again',
-                    onPressed: cubit.start,
-                  ),
-                  WifiTransferError(:final message) => _Message(
-                    message,
-                    action: 'Try again',
-                    onPressed: cubit.start,
-                  ),
-                  WifiTransferIdle(:final added, :final timedOut) => _Message(
-                    [
-                      if (timedOut) 'Stopped after 10 minutes without use.',
-                      if (added > 0)
-                        'Done – ${counted(added, 'song')} added.'
-                      else
-                        'Transfer is off.',
-                    ].join('\n'),
-                    action: 'Start',
-                    onPressed: cubit.start,
-                  ),
-                },
-              ),
+    return GlowPage(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('Wi-Fi transfer')),
+        body: SafeArea(
+          child: !cubit.supported
+              ? const _Message('Wi-Fi transfer works on Android phones only.')
+              : BlocBuilder<WifiTransferCubit, WifiTransferState>(
+                  builder: (context, state) => switch (state) {
+                    WifiTransferStarting() => const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                    final WifiTransferRunning running => _Running(running),
+                    WifiTransferNoWifi() => _Message(
+                      'Connect your phone to Wi-Fi, the same network as your '
+                      'computer, then try again.',
+                      action: 'Try again',
+                      onPressed: cubit.start,
+                    ),
+                    WifiTransferError(:final message) => _Message(
+                      message,
+                      action: 'Try again',
+                      onPressed: cubit.start,
+                    ),
+                    WifiTransferIdle(:final added, :final timedOut) => _Message(
+                      [
+                        if (timedOut) 'Stopped after 10 minutes without use.',
+                        if (added > 0)
+                          'Done – ${counted(added, 'song')} added.'
+                        else
+                          'Transfer is off.',
+                      ].join('\n'),
+                      action: 'Start',
+                      onPressed: cubit.start,
+                    ),
+                  },
+                ),
+        ),
       ),
     );
   }

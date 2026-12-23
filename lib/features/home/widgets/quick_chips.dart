@@ -26,7 +26,7 @@ class QuickChips extends StatelessWidget {
     List<Song> Function(List<Song> library) select,
   ) => ContainerTransform(
     color: glassFillOf(context),
-    radius: 18,
+    radius: 20,
     page: (_) => SongListPage(title: label, select: select),
     closed: (context, open) => _Chip(icon: icon, label: label, onTap: open),
   );
@@ -63,10 +63,28 @@ class QuickChips extends StatelessWidget {
         (_) => summary.recentlyAdded,
       ),
     ];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    // Two by two: all four are in view, none hidden off the edge.
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(spacing: 8, children: chips),
+      child: Column(
+        spacing: 8,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(child: chips[0]),
+              Expanded(child: chips[1]),
+            ],
+          ),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(child: chips[2]),
+              Expanded(child: chips[3]),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -79,26 +97,47 @@ class _Chip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: glassFillOf(context),
-    shape: const StadiumBorder(),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 36),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            mainAxisSize: .min,
-            children: [
-              Icon(icon, size: 18),
-              const SizedBox(width: 6),
-              Text(label),
-            ],
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: glassFillOf(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: glassEdge(context),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SizedBox.square(
+                    dimension: 38,
+                    child: Icon(icon, size: 20, color: colors.primary),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -7,6 +7,7 @@ import '../../settings/widgets/settings_tile.dart';
 import '../cubit/spatial_sound_cubit.dart';
 import '../cubit/spatial_sound_state.dart';
 import '../data/spatial_sound_platform.dart';
+import '../../../core/widgets/squash_switch.dart';
 
 /// The switch, intensity and room, the same in Settings and in the player.
 class SpatialSoundControls extends StatelessWidget {
@@ -32,7 +33,7 @@ class SpatialSoundControls extends StatelessWidget {
             onTap: state.isSupported
                 ? () => cubit.setEnabled(!state.enabled)
                 : null,
-            trailing: Switch(
+            trailing: SquashSwitch(
               value: state.isOn,
               onChanged: state.isSupported ? cubit.setEnabled : null,
             ),

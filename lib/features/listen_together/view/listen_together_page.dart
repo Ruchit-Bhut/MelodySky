@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/widgets/glow_page.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -13,23 +16,26 @@ class ListenTogetherPage extends StatelessWidget {
       MaterialPageRoute<void>(builder: (_) => const ListenTogetherPage());
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Listen together')),
-    body: SafeArea(
-      child: BlocBuilder<ListenTogetherCubit, ListenState>(
-        buildWhen: (a, b) =>
-            a.mode != b.mode ||
-            a.guests != b.guests ||
-            a.title != b.title ||
-            a.error != b.error,
-        builder: (context, state) => switch (state.mode) {
-          ListenMode.idle => _Start(error: state.error),
-          ListenMode.joining => const Center(
-            child: CircularProgressIndicator(),
-          ),
-          ListenMode.hosting => _Host(state: state),
-          ListenMode.guest => _Guest(state: state),
-        },
+  Widget build(BuildContext context) => GlowPage(
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const Text('Listen together')),
+      body: SafeArea(
+        child: BlocBuilder<ListenTogetherCubit, ListenState>(
+          buildWhen: (a, b) =>
+              a.mode != b.mode ||
+              a.guests != b.guests ||
+              a.title != b.title ||
+              a.error != b.error,
+          builder: (context, state) => switch (state.mode) {
+            ListenMode.idle => _Start(error: state.error),
+            ListenMode.joining => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            ListenMode.hosting => _Host(state: state),
+            ListenMode.guest => _Guest(state: state),
+          },
+        ),
       ),
     ),
   );

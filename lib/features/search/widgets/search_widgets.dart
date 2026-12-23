@@ -94,7 +94,9 @@ class SearchChip extends StatelessWidget {
             : isDark
             ? AppColors.darkTextPrimary
             : AppColors.lightNavActive,
-        shape: const StadiumBorder(),
+        shape: StadiumBorder(
+          side: selected ? BorderSide.none : glassEdge(context),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

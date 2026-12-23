@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/widgets/glow_page.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -17,37 +20,40 @@ class MixPage extends StatelessWidget {
   final Mix mix;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(mix.name)),
-    body: BlocBuilder<LibraryCubit, LibraryState>(
-      builder: (context, state) {
-        final byId = {for (final song in state.songs) song.id: song};
-        final songs = [for (final id in mix.songIds) ?byId[id]];
-        return SongList(
-          songs: songs,
-          header: SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            sliver: SliverList.list(
-              children: [
-                Text('${mix.description} · ${counted(songs.length, 'song')}'),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+  Widget build(BuildContext context) => GlowPage(
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: Text(mix.name)),
+      body: BlocBuilder<LibraryCubit, LibraryState>(
+        builder: (context, state) {
+          final byId = {for (final song in state.songs) song.id: song};
+          final songs = [for (final id in mix.songIds) ?byId[id]];
+          return SongList(
+            songs: songs,
+            header: SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              sliver: SliverList.list(
+                children: [
+                  Text('${mix.description} · ${counted(songs.length, 'song')}'),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    icon: const Icon(PhosphorIconsFill.play),
+                    label: const Text('Play'),
+                    onPressed: songs.isEmpty
+                        ? null
+                        : () => context.read<PlayerBloc>().add(
+                            SongsPlayRequested(songs, 0),
+                          ),
                   ),
-                  icon: const Icon(PhosphorIconsFill.play),
-                  label: const Text('Play'),
-                  onPressed: songs.isEmpty
-                      ? null
-                      : () => context.read<PlayerBloc>().add(
-                          SongsPlayRequested(songs, 0),
-                        ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }

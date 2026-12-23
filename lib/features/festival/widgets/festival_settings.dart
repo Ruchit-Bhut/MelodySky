@@ -5,6 +5,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../settings/cubit/settings_cubit.dart';
 import '../../settings/cubit/settings_state.dart';
 import '../../settings/widgets/settings_tile.dart';
+import '../../../core/widgets/squash_switch.dart';
 
 /// The festivals that can be turned off one by one.
 const festivalNames = {
@@ -32,7 +33,7 @@ class FestivalSettings extends StatelessWidget {
             title: 'Festival decorations',
             subtitle: 'Small touches on the festival days',
             onTap: () => settings.setFestivalDecorations(!on),
-            trailing: Switch(
+            trailing: SquashSwitch(
               value: on,
               onChanged: settings.setFestivalDecorations,
             ),
@@ -72,7 +73,7 @@ class _FestivalList extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final MapEntry(:key, :value) in festivalNames.entries)
-                SwitchListTile(
+                SquashSwitchTile(
                   title: Text(value),
                   value: !state.disabledFestivals.contains(key),
                   onChanged: (on) =>

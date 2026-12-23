@@ -39,8 +39,6 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Adding it again to the same engine does nothing.
         flutterEngine.plugins.add(SpatialSound())
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "melodysky/live")
-            .setMethodCallHandler(LiveUpdate(applicationContext))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "melodysky/tags")
             .setMethodCallHandler(tags)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "melodysky/shake")

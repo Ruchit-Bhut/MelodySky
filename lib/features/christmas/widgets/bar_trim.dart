@@ -85,9 +85,15 @@ class _TrimPainter extends CustomPainter {
     required this.depth,
     required this.drive,
     required this.dance,
+    this.snowmanAt,
+    this.elfAt,
   });
 
   final double depth;
+
+  /// Where along the snow each one stands, 0 to 1; null leaves it out.
+  final double? snowmanAt;
+  final double? elfAt;
 
   /// How far the truck has driven, 0 to 1; null when it is not out.
   final double? drive;
@@ -115,7 +121,10 @@ class _TrimPainter extends CustomPainter {
     final right = size.width - left;
     _snow(canvas, size, left, right, truckX == null ? null : truckX + _blade);
     // They stand in the snow, so they sink as it deepens.
-    for (final (u, paint) in [(0.16, _snowman), (0.84, _elf)]) {
+    for (final (u, paint) in [
+      if (snowmanAt != null) (snowmanAt!, _snowman),
+      if (elfAt != null) (elfAt!, _elf),
+    ]) {
       final foot = Offset(left + u * (right - left), 5 - _height(u) * 0.7);
       canvas.save();
       canvas.translate(foot.dx, foot.dy);
@@ -305,5 +314,80 @@ class _TrimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TrimPainter old) =>
-      old.depth != depth || old.drive != drive || old.dance != dance;
+      old.depth != depth ||
+      old.drive != drive ||
+      old.dance != dance ||
+      old.snowmanAt != snowmanAt;
+}
+
+/// Snow on a search bar with the snowman and the elf standing in it. They
+/// stand on the right, where the title leaves room. [visible] fades them out
+/// as the bar shrinks to a button.
+class ChristmasTopper extends StatelessWidget {
+  const ChristmasTopper({
+    super.key,
+    required this.visible,
+    required this.child,
+  });
+
+  final double visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      christmasOn(context) ? _Topper(visible: visible, child: child) : child;
+}
+
+class _Topper extends StatefulWidget {
+  const _Topper({required this.visible, required this.child});
+
+  final double visible;
+  final Widget child;
+
+  @override
+  State<_Topper> createState() => _TopperState();
+}
+
+class _TopperState extends State<_Topper> with SingleTickerProviderStateMixin {
+  late final _dance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _dance.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    // Tight, so the bar keeps the size it was given.
+    fit: StackFit.expand,
+    clipBehavior: Clip.none,
+    children: [
+      widget.child,
+      if (widget.visible > 0)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: widget.visible,
+              child: AnimatedBuilder(
+                animation: _dance,
+                builder: (_, _) => CustomPaint(
+                  painter: _TrimPainter(
+                    // A settled drift; the truck only works the nav bar.
+                    depth: 0.55,
+                    drive: null,
+                    dance: _dance.value,
+                    snowmanAt: 0.68,
+                    elfAt: 0.86,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }

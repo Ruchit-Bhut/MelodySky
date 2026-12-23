@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../core/widgets/glow_page.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -70,42 +73,45 @@ class TagEditorPage extends StatelessWidget {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop && !saving) _leave(context);
           },
-          child: Scaffold(
-            appBar: AppBar(
-              title: const Text('Edit info'),
-              actions: [
-                TextButton(
-                  onPressed: saving ? null : Navigator.of(context).maybePop,
-                  child: const Text('Cancel'),
-                ),
-                TextButton(
-                  onPressed:
-                      !busy && state.loaded && state.changed && state.valid
-                      ? cubit.save
-                      : null,
-                  child: const Text('Save'),
-                ),
-              ],
-              bottom: saving
-                  ? const PreferredSize(
-                      preferredSize: Size.fromHeight(4),
-                      child: LinearProgressIndicator(),
+          child: GlowPage(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              appBar: AppBar(
+                title: const Text('Edit info'),
+                actions: [
+                  TextButton(
+                    onPressed: saving ? null : Navigator.of(context).maybePop,
+                    child: const Text('Cancel'),
+                  ),
+                  TextButton(
+                    onPressed:
+                        !busy && state.loaded && state.changed && state.valid
+                        ? cubit.save
+                        : null,
+                    child: const Text('Save'),
+                  ),
+                ],
+                bottom: saving
+                    ? const PreferredSize(
+                        preferredSize: Size.fromHeight(4),
+                        child: LinearProgressIndicator(),
+                      )
+                    : null,
+              ),
+              body: !state.loaded
+                  ? Center(
+                      child: state.status == TagEditorStatus.error
+                          ? Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Text(
+                                state.message!,
+                                textAlign: TextAlign.center,
+                              ),
+                            )
+                          : const CircularProgressIndicator(),
                     )
-                  : null,
+                  : _Form(state: state, enabled: !busy),
             ),
-            body: !state.loaded
-                ? Center(
-                    child: state.status == TagEditorStatus.error
-                        ? Padding(
-                            padding: const EdgeInsets.all(32),
-                            child: Text(
-                              state.message!,
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        : const CircularProgressIndicator(),
-                  )
-                : _Form(state: state, enabled: !busy),
           ),
         );
       },
